@@ -26,6 +26,9 @@ import SuperAnnouncements from "@/pages/superadmin/SuperAnnouncements";
 
 axios.defaults.withCredentials = true;
 
+const ADMIN_ROLES = ["admin", "superadmin"];
+const SUPER_ROLES = ["superadmin"];
+
 function ProtectedRoute({ children, roles }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="min-h-screen flex items-center justify-center text-navy">Loading…</div>;
@@ -48,14 +51,14 @@ function AppRouter() {
         <Route path="grades" element={<Grades />} />
         <Route path="profile" element={<Profile />} />
         <Route path="notifications" element={<Notifications />} />
-        <Route path="admin" element={<ProtectedRoute roles={["admin","superadmin"]}><AdminDashboard /></ProtectedRoute>} />
-        <Route path="admin/submissions" element={<ProtectedRoute roles={["admin","superadmin"]}><AdminSubmissions /></ProtectedRoute>} />
-        <Route path="admin/students" element={<ProtectedRoute roles={["admin","superadmin"]}><AdminStudents /></ProtectedRoute>} />
-        <Route path="admin/grade-sync" element={<ProtectedRoute roles={["admin","superadmin"]}><AdminGradeSync /></ProtectedRoute>} />
-        <Route path="admin/reports" element={<ProtectedRoute roles={["admin","superadmin"]}><AdminReports /></ProtectedRoute>} />
-        <Route path="superadmin/criteria" element={<ProtectedRoute roles={["superadmin"]}><SuperCriteria /></ProtectedRoute>} />
-        <Route path="superadmin/users" element={<ProtectedRoute roles={["superadmin"]}><SuperUsers /></ProtectedRoute>} />
-        <Route path="superadmin/announcements" element={<ProtectedRoute roles={["superadmin"]}><SuperAnnouncements /></ProtectedRoute>} />
+        <Route path="admin" element={<ProtectedRoute roles={ADMIN_ROLES}><AdminDashboard /></ProtectedRoute>} />
+        <Route path="admin/submissions" element={<ProtectedRoute roles={ADMIN_ROLES}><AdminSubmissions /></ProtectedRoute>} />
+        <Route path="admin/students" element={<ProtectedRoute roles={ADMIN_ROLES}><AdminStudents /></ProtectedRoute>} />
+        <Route path="admin/grade-sync" element={<ProtectedRoute roles={ADMIN_ROLES}><AdminGradeSync /></ProtectedRoute>} />
+        <Route path="admin/reports" element={<ProtectedRoute roles={ADMIN_ROLES}><AdminReports /></ProtectedRoute>} />
+        <Route path="superadmin/criteria" element={<ProtectedRoute roles={SUPER_ROLES}><SuperCriteria /></ProtectedRoute>} />
+        <Route path="superadmin/users" element={<ProtectedRoute roles={SUPER_ROLES}><SuperUsers /></ProtectedRoute>} />
+        <Route path="superadmin/announcements" element={<ProtectedRoute roles={SUPER_ROLES}><SuperAnnouncements /></ProtectedRoute>} />
       </Route>
     </Routes>
   );

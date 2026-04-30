@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/auth/AuthProvider";
 import { Card } from "@/components/ui/card";
@@ -27,14 +27,27 @@ function StatusPill({ s }) {
 export default function Dashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
+  const role = user?.role;
 
   useEffect(() => {
-    if (user?.role === "student") {
-      api.get("/dashboard").then(r => setData(r.data)).catch(() => {});
+    if (role === "student") {
+      api.get("/dashboard")
+        .then(r => setData(r.data))
+        .catch(err => console.error("Failed to fetch dashboard:", err));
     }
-  }, [user]);
+  }, [role]);
 
-  if (user?.role !== "student") {
+  const score = data?.score || { total_pts: 0, academic_pts: 0, social_pts: 0, sports_pts: 0, courses_pts: 0, rank: 0, gpa: 0 };
+  const growTips = useMemo(() => {
+    const tips = Object.entries(CAT)
+      .filter(([k]) => k !== "academic")
+      .map(([k, c]) => ({ k, c, ratio: (score[`${k}_pts`] || 0) / c.max }))
+      .sort((a, b) => a.ratio - b.ratio)
+      .slice(0, 3);
+    return tips;
+  }, [score]);
+
+  if (role !== "student") {
     return (
       <div>
         <div className="label-uppercase mb-2">Welcome back</div>
@@ -52,7 +65,6 @@ export default function Dashboard() {
   }
 
   if (!data) return <div className="text-slate-500">Loading…</div>;
-  const score = data.score || { total_pts: 0, academic_pts: 0, social_pts: 0, sports_pts: 0, courses_pts: 0, rank: 0, gpa: 0 };
   const totalPct = Math.min(100, Math.round((score.total_pts / 100) * 100));
 
   return (
@@ -147,7 +159,7 @@ export default function Dashboard() {
             <div className="label-uppercase">Where to grow</div>
           </div>
           <div className="space-y-3 text-sm">
-            {Object.entries(CAT).filter(([k]) => k !== "academic").sort(([ak,a],[bk,b]) => ((score[`${bk}_pts`]||0)/b.max) - ((score[`${ak}_pts`]||0)/a.max)).slice(0,3).reverse().map(([k,c]) => {
+            {growTips.map(({ k, c }) => {
               const remain = c.max - (score[`${k}_pts`] || 0);
               return (
                 <div key={k} className="flex items-center justify-between">

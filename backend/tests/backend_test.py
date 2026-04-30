@@ -5,11 +5,11 @@ import uuid
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://stipend-leaderboard.preview.emergentagent.com").rstrip("/")
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "http://localhost:8001").rstrip("/")
 
-SUPER_TOKEN = "test_session_super_1"
-ADMIN_TOKEN = "test_session_admin_1"
-STUDENT_TOKEN = "test_session_student_1"
+SUPER_TOKEN = os.environ.get("TEST_SUPER_TOKEN", "test_session_super_1")
+ADMIN_TOKEN = os.environ.get("TEST_ADMIN_TOKEN", "test_session_admin_1")
+STUDENT_TOKEN = os.environ.get("TEST_STUDENT_TOKEN", "test_session_student_1")
 
 
 def _h(token):

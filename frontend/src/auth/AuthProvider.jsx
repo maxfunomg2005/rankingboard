@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import { api } from "@/lib/api";
 
 const AuthContext = createContext(null);
@@ -12,7 +12,10 @@ export default function AuthProvider({ children }) {
     try {
       const res = await api.get("/auth/me");
       setUser(res.data);
-    } catch {
+    } catch (err) {
+      if (err?.response?.status !== 401) {
+        console.error("Auth check failed:", err);
+      }
       setUser(null);
     } finally {
       setLoading(false);
@@ -28,15 +31,20 @@ export default function AuthProvider({ children }) {
     checkAuth();
   }, [checkAuth]);
 
-  const logout = async () => {
-    try { await api.post("/auth/logout"); } catch { /* ignore */ }
+  const logout = useCallback(async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch (err) {
+      console.error("Logout request failed:", err);
+    }
     setUser(null);
     window.location.href = "/login";
-  };
+  }, []);
 
-  return (
-    <AuthContext.Provider value={{ user, setUser, loading, logout, checkAuth }}>
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo(
+    () => ({ user, setUser, loading, logout, checkAuth }),
+    [user, loading, logout, checkAuth]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

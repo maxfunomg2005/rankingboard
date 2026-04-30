@@ -43,16 +43,25 @@ export default function Layout() {
       const { data } = await api.get("/notifications");
       setUnread(data.unread);
       setNotifs(data.items.slice(0, 6));
-    } catch { /* ignore */ }
+    } catch (err) {
+      console.error("Failed to fetch notifications:", err);
+    }
   };
   useEffect(() => {
     fetchNotifs();
-    api.get("/announcements").then(r => setAnnouncements(r.data)).catch(() => {});
+    api.get("/announcements")
+      .then(r => setAnnouncements(r.data))
+      .catch(err => console.error("Failed to fetch announcements:", err));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
   const markAllRead = async () => {
-    await api.post("/notifications/read-all");
-    fetchNotifs();
+    try {
+      await api.post("/notifications/read-all");
+      fetchNotifs();
+    } catch (err) {
+      console.error("Failed to mark notifications read:", err);
+    }
   };
 
   const nav = user?.role === "student" ? studentNav : adminNav;

@@ -20,11 +20,12 @@ export default function AuthCallback() {
         setUser(res.data.user);
         window.history.replaceState({}, "", "/");
         navigate("/", { replace: true, state: { user: res.data.user } });
-      } catch {
+      } catch (err) {
+        console.error("Session exchange failed:", err);
         navigate("/login");
       }
     })();
-  }, []);
+  }, [navigate, setUser]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-white">

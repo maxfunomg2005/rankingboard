@@ -2,6 +2,7 @@
 import os
 import uuid
 import random
+import secrets
 import logging
 import requests
 from pathlib import Path
@@ -47,10 +48,17 @@ def init_storage():
         logger.info("Storage initialized")
     except Exception as e:
         logger.error(f"Storage init failed: {e}")
+        storage_key = None
     return storage_key
 
-def put_object(path: str, data: bytes, content_type: str) -> dict:
+def _require_storage_key():
     key = init_storage()
+    if not key:
+        raise HTTPException(status_code=503, detail="Object storage unavailable")
+    return key
+
+def put_object(path: str, data: bytes, content_type: str) -> dict:
+    key = _require_storage_key()
     resp = requests.put(
         f"{STORAGE_URL}/objects/{path}",
         headers={"X-Storage-Key": key, "Content-Type": content_type},
@@ -60,7 +68,7 @@ def put_object(path: str, data: bytes, content_type: str) -> dict:
     return resp.json()
 
 def get_object(path: str):
-    key = init_storage()
+    key = _require_storage_key()
     resp = requests.get(
         f"{STORAGE_URL}/objects/{path}",
         headers={"X-Storage-Key": key}, timeout=60
@@ -193,7 +201,7 @@ async def create_session(request: Request, response: Response):
             "name": data["name"],
             "picture": data.get("picture"),
             "role": role,
-            "student_id": f"STU{random.randint(10000,99999)}",
+            "student_id": f"STU{secrets.randbelow(90000) + 10000}",
             "faculty": "Engineering",
             "year_of_study": 2,
             "is_active": True,
@@ -250,9 +258,12 @@ async def get_criteria():
     return DEFAULT_CRITERIA
 
 def gpa_to_pts(gpa: float) -> int:
-    if gpa >= 4.0: return 40
-    if gpa >= 3.5: return 30
-    if gpa >= 3.0: return 20
+    if gpa >= 4.0:
+        return 40
+    if gpa >= 3.5:
+        return 30
+    if gpa >= 3.0:
+        return 20
     return 10
 
 async def recompute_score(student_id: str):
@@ -856,7 +867,8 @@ async def seed_if_empty():
         subjects = [("Advanced Mathematics", 4), ("Algorithms & Data Structures", 4), ("Database Systems", 3), ("Machine Learning", 3), ("Software Engineering", 3), ("Technical Writing", 2)]
         for i in range(40):
             uid = f"user_{uuid.uuid4().hex[:12]}"
-            fn = random.choice(FIRST_NAMES); ln = random.choice(LAST_NAMES)
+            fn = random.choice(FIRST_NAMES)
+            ln = random.choice(LAST_NAMES)
             await db.users.insert_one({
                 "user_id": uid,
                 "email": f"{fn.lower()}.{ln.lower()}{i}@university.edu",
@@ -883,7 +895,6 @@ async def seed_if_empty():
             social = random.randint(0, 25)
             sports = random.randint(0, 20)
             courses = random.randint(0, 15)
-            total_gp = sum(letter_map[random.choice(list(letter_map.keys()))] * cr for _, cr in subjects)
             # recompute will set from grades; pre-add
             await db.scores.insert_one({
                 "student_id": uid, "semester_id": sem["id"],

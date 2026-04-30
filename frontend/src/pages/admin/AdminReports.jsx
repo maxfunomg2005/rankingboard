@@ -21,7 +21,7 @@ export default function AdminReports() {
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={distData}>
               <XAxis dataKey="name" stroke="#64748b" fontSize={11} /><YAxis stroke="#64748b" fontSize={11} /><Tooltip />
-              <Bar dataKey="count" fill="#0a1628" radius={[4,4,0,0]} />
+              <Bar dataKey="count" fill="#0a1628" radius={BAR_RADIUS} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -30,7 +30,7 @@ export default function AdminReports() {
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={catData}>
               <XAxis dataKey="name" stroke="#64748b" fontSize={11} /><YAxis stroke="#64748b" fontSize={11} /><Tooltip />
-              <Bar dataKey="value" fill="#d4a017" radius={[4,4,0,0]} />
+              <Bar dataKey="value" fill="#d4a017" radius={BAR_RADIUS} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -39,7 +39,7 @@ export default function AdminReports() {
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={data.faculty}>
               <XAxis dataKey="faculty" stroke="#64748b" fontSize={11} /><YAxis stroke="#64748b" fontSize={11} /><Tooltip />
-              <Bar dataKey="avg" fill="#1e3a5f" radius={[4,4,0,0]} />
+              <Bar dataKey="avg" fill="#1e3a5f" radius={BAR_RADIUS} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -59,6 +59,10 @@ export default function AdminReports() {
           </tbody>
         </table>
       </Card>
+    </div>
+  );
+}
+ </Card>
     </div>
   );
 }

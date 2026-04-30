@@ -1,0 +1,86 @@
+{
+  "theme": "light",
+  "archetype": "Archetype 5: Jewel & Luxury (Academic Prestige Variant) mixed with Archetype 4 (Swiss & High-Contrast Layout Density)",
+  "colors": {
+    "primary": "#0a1628",
+    "secondary": "#1e3a5f",
+    "accent": "#d4a017",
+    "background": "#ffffff",
+    "surface": "#f8fafc",
+    "surface_alt": "#f1f5f9",
+    "border": "#e2e8f0",
+    "text_main": "#0f172a",
+    "text_muted": "#475569",
+    "status": {
+      "approved": "#10b981",
+      "pending": "#d4a017",
+      "rejected": "#ef4444"
+    }
+  },
+  "typography": {
+    "heading_font": "Syne",
+    "body_font": "DM Sans",
+    "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter font-black text-[#0a1628]",
+    "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight font-bold text-[#0a1628]",
+    "h3": "text-xl sm:text-2xl font-semibold tracking-tight text-[#0a1628]",
+    "body": "text-base text-[#475569] leading-relaxed",
+    "label": "text-xs font-bold uppercase tracking-[0.2em] text-[#0a1628]/70"
+  },
+  "spacing": {
+    "card_padding": "p-6 sm:p-8",
+    "section_gap": "gap-12 lg:gap-24",
+    "grid_gap": "gap-6 lg:gap-8"
+  },
+  "layout_strategies": {
+    "dashboard": "MODE B: THE CONTROL ROOM GRID. grid-cols-1 md:grid-cols-3 lg:grid-cols-4 with gap-6. Prioritize density and structured information for grades and GPA.",
+    "leaderboard": "MODE A: THE TETRIS GRID for the Podium (Top 3). Asymmetrical bento grid for visual tension. Top 1 gets a dominant central or left-aligned column, Top 2 and 3 stack differently to create a prestigious, non-generic look.",
+    "surfaces": "Glassmorphism (Crystal Glass) for sticky headers (backdrop-blur-xl bg-white/70, 1px border-[#0a1628]/10). Flat Solid surfaces for data cards with 1px border-[#e2e8f0] and subtle shadow-sm. No muddy soft shadows."
+  },
+  "components": {
+    "buttons": "Shadcn customized. Primary buttons: Deep Navy (#0a1628) bg, white text, hover:bg-[#1e3a5f]. Accent buttons: Gold (#d4a017) bg. Radius: rounded-md for a sharp, authoritative academic feel.",
+    "cards": "Crisp rectangular Shadcn cards. Minimal corner radius (rounded-lg max). Internal generous padding (p-6) to prevent text collision. Subdued borders.",
+    "tables": "Shadcn table for the leaderboard list (Rank 4+). Top 10 rows (Nominees) get a subtle gold left-border indicator. Top 3 rows (if inside the table view) get a faint gold background (#d4a017/5).",
+    "progress_bars": "Track bg: #f1f5f9. Fill: Gold (#d4a017). Use these heavily to show progress toward Top 10 nomination and the 100pt cap.",
+    "status_pills": "Compact, rounded-full. High contrast text on lighter backgrounds (e.g., text-emerald-700 bg-emerald-50).",
+    "forms_inputs": "Shadcn inputs. 1px border, focus:ring-2 focus:ring-[#0a1628]. Left aligned labels."
+  },
+  "media": {
+    "hero_background": {
+      "url": "https://images.pexels.com/photos/6276044/pexels-photo-6276044.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Rich navy texture for header backgrounds to impart a prestigious, academic hall-of-fame feel.",
+      "category": "background"
+    },
+    "campus_lifestyle": {
+      "url": "https://images.pexels.com/photos/7972556/pexels-photo-7972556.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "University campus students. Ideal for login screens, about panels, or empty state illustrations.",
+      "category": "lifestyle"
+    },
+    "gold_accent": {
+      "url": "https://images.pexels.com/photos/7267540/pexels-photo-7267540.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Gold medal visual element to be used sparingly as an icon/accent in the gamification Top 3 podium section.",
+      "category": "accent"
+    }
+  },
+  "motion": {
+    "hover": "Interactive cards lift slightly (-translate-y-1) with a sharper shadow. Buttons undergo smooth color transition.",
+    "entrance": "Staggered entrance for leaderboard table rows (Framer Motion). Podium cards slide in from the bottom with 0.1s staggering to feel dynamic."
+  },
+  "accessibility_and_testing": {
+    "contrast": "Ensure minimum 4.5:1 ratio for text. Gold (#d4a017) against white must use dark text or bold weighting if necessary. Use APCA contrast evaluation.",
+    "testing_attributes": "CRITICAL: All interactive elements, buttons, links, inputs, and key informational values (like rank and points) MUST have data-testid attributes (e.g., data-testid='leaderboard-rank-1', data-testid='upload-achievement-button', data-testid='admin-approve-button')."
+  },
+  "icons_library": {
+    "name": "@phosphor-icons/react",
+    "style": "duotone",
+    "reason": "Provides a sophisticated, high-end look suitable for an academic honors platform while maintaining modern SaaS clarity.",
+    "installation": "yarn add @phosphor-icons/react"
+  },
+  "instructions_to_main_agent": [
+    "You have .js files not .tsx file. Ensure all components are written in .jsx/.js format as appropriate.",
+    "Implement the font 'Syne' for headings and 'DM Sans' for body text. Do not default to Inter.",
+    "The UI should not look like standard purple/violet SaaS. Strictly adhere to the Deep Navy and Gold palette.",
+    "For the Top 3 podium, build a distinct visual area above the main table. Use an asymmetrical Bento Grid to emphasize the Rank 1 user over Rank 2 and 3.",
+    "Build Shadcn charts (or Recharts) to visually display the score breakdown (Academic 40, Social 25, Sports 20, Online Courses 15).",
+    "Add 'data-testid' to EVERYTHING interactive or state-dependent. No exceptions."
+  ]
+}

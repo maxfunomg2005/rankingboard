@@ -1,54 +1,73 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import React, { useEffect, useState, useRef } from "react";
+import { BrowserRouter, Routes, Route, useLocation, Navigate, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { Toaster } from "@/components/ui/sonner";
+import "@/App.css";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import AuthProvider, { useAuth } from "@/auth/AuthProvider";
+import AuthCallback from "@/auth/AuthCallback";
+import Login from "@/pages/Login";
+import Layout from "@/components/Layout";
+import Dashboard from "@/pages/Dashboard";
+import Leaderboard from "@/pages/Leaderboard";
+import Upload from "@/pages/Upload";
+import Submissions from "@/pages/Submissions";
+import Grades from "@/pages/Grades";
+import Profile from "@/pages/Profile";
+import Notifications from "@/pages/Notifications";
+import AdminDashboard from "@/pages/admin/AdminDashboard";
+import AdminSubmissions from "@/pages/admin/AdminSubmissions";
+import AdminStudents from "@/pages/admin/AdminStudents";
+import AdminGradeSync from "@/pages/admin/AdminGradeSync";
+import AdminReports from "@/pages/admin/AdminReports";
+import SuperCriteria from "@/pages/superadmin/SuperCriteria";
+import SuperUsers from "@/pages/superadmin/SuperUsers";
+import SuperAnnouncements from "@/pages/superadmin/SuperAnnouncements";
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+axios.defaults.withCredentials = true;
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+function ProtectedRoute({ children, roles }) {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-navy">Loading…</div>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
+  return children;
+}
 
+function AppRouter() {
+  const location = useLocation();
+  if (location.hash?.includes("session_id=")) return <AuthCallback />;
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+        <Route index element={<Dashboard />} />
+        <Route path="leaderboard" element={<Leaderboard />} />
+        <Route path="upload" element={<Upload />} />
+        <Route path="submissions" element={<Submissions />} />
+        <Route path="grades" element={<Grades />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="notifications" element={<Notifications />} />
+        <Route path="admin" element={<ProtectedRoute roles={["admin","superadmin"]}><AdminDashboard /></ProtectedRoute>} />
+        <Route path="admin/submissions" element={<ProtectedRoute roles={["admin","superadmin"]}><AdminSubmissions /></ProtectedRoute>} />
+        <Route path="admin/students" element={<ProtectedRoute roles={["admin","superadmin"]}><AdminStudents /></ProtectedRoute>} />
+        <Route path="admin/grade-sync" element={<ProtectedRoute roles={["admin","superadmin"]}><AdminGradeSync /></ProtectedRoute>} />
+        <Route path="admin/reports" element={<ProtectedRoute roles={["admin","superadmin"]}><AdminReports /></ProtectedRoute>} />
+        <Route path="superadmin/criteria" element={<ProtectedRoute roles={["superadmin"]}><SuperCriteria /></ProtectedRoute>} />
+        <Route path="superadmin/users" element={<ProtectedRoute roles={["superadmin"]}><SuperUsers /></ProtectedRoute>} />
+        <Route path="superadmin/announcements" element={<ProtectedRoute roles={["superadmin"]}><SuperAnnouncements /></ProtectedRoute>} />
+      </Route>
+    </Routes>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRouter />
+        <Toaster richColors position="top-right" />
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
